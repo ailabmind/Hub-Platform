@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Función auxiliar: Verifica si el usuario está logueado
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Función auxiliar: Verifica si el documento existente pertenece al usuario actual
+    function isOwner() {
+      return isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Función auxiliar: Verifica si los datos nuevos (creación/edición) tienen el ownerId correcto
+    function assignsOwner() {
+      return isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    // Reglas para la colección 'industries' (Donde guardamos los agentes en el Frontend)
+    match /industries/{docId} {
+      // Permitir leer solo si el documento pertenece al usuario
+      allow read: if isOwner();
+      
+      // Permitir crear solo si el usuario se asigna a sí mismo como dueño
+      allow create: if assignsOwner();
+      
+      // Permitir actualizar solo si eres el dueño actual Y sigues siendo el dueño en los nuevos datos
+      allow update: if isOwner() && assignsOwner();
+      
+      // Permitir borrar solo si eres el dueño
+      allow delete: if isOwner();
+    }
+
+    // Reglas para la colección 'agents' (Usada para despliegues/backend)
+    match /agents/{agentId} {
+      allow read: if isOwner();
+      allow create: if assignsOwner();
+      allow update: if isOwner() && assignsOwner();
+      allow delete: if isOwner();
+    }
+  }
+}

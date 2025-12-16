@@ -1,0 +1,508 @@
+import * as React from 'react';
+import { FunctionDeclaration } from '@google/genai';
+
+export interface User {
+  username: string;
+  token: string;
+  role: 'platform_owner' | 'ambassador' | 'company_owner' | 'admin' | 'user';
+  companyId?: string;
+  avatarUrl?: string;
+}
+
+export interface MultilingualString {
+  es: string;
+  en: string;
+}
+
+export interface Theme {
+  primary: string; // Hex color e.g., '#6050FF'
+  gradientTo: string; // Hex color e.g., '#5CCBFF'
+  glow: string; // Hex color for the glow animation e.g., '#818cf8'
+  backgroundColor?: string; // Background color of the widget card
+  textColor?: string; // Text color for readability on custom backgrounds
+}
+
+export type MarketRegion = 'NA' | 'EU' | 'LATAM';
+export type CustomerType = 'standard' | 'single_user';
+export type IrisPersonality = 'professional' | 'friendly' | 'witty';
+export type AssistantVoiceName = 'Zephyr' | 'Kore'; // Zephyr (Female), Kore (Male)
+
+export interface PlatformSettings {
+  name: string;
+  logoUrl: string;
+  theme: Theme;
+  market: MarketRegion;
+  assistantVoice: AssistantVoiceName;
+}
+
+
+// --- UNIVERSAL DATA STRUCTURES ---
+export interface Promotion {
+  title: MultilingualString;
+  description: MultilingualString;
+}
+
+export interface Professional {
+  name: string;
+  role: MultilingualString;
+  shift?: MultilingualString;
+}
+
+export interface Offering {
+  name: MultilingualString;
+  description?: MultilingualString;
+  duration?: number; // in minutes
+  price?: string;
+  address?: MultilingualString;
+  agent?: string;
+}
+
+export interface WebsiteInfo {
+  companyName?: MultilingualString;
+  companyLogoUrl?: string;
+  address?: MultilingualString;
+  phone?: MultilingualString;
+  hours?: MultilingualString;
+  promotion?: Promotion;
+  professionals?: Professional[];
+  offerings?: Offering[];
+  insurance?: MultilingualString;
+  pricing?: MultilingualString;
+  // NEW: Captured brand colors
+  brandColors?: {
+      primary: string;
+      secondary: string;
+      accent: string;
+  };
+}
+
+export interface OutboundScenario {
+  customerName: MultilingualString;
+  customerContext: MultilingualString;
+  trigger: MultilingualString; // The prompt that starts the simulation
+}
+
+export interface KnowledgeBaseSection {
+  title: MultilingualString;
+  content: MultilingualString;
+}
+
+// NEW: Defines a single scene in a simple 3D tour
+export interface TourScene {
+    id: string;
+    name: string;
+    imageUrl: string; // Object URL or remote URL
+}
+
+export interface KnowledgeBase {
+  title: MultilingualString;
+  sections: KnowledgeBaseSection[];
+  imageUrl?: string; // for 3D renders, etc.
+  tourUrl?: string; // for embedded virtual tours (External)
+  tourScenes?: TourScene[]; // for simple built-in tours
+}
+
+// Defines a source for the agent's knowledge base
+export interface KnowledgeSource {
+  id: string; // Unique ID, e.g., from Date.now()
+  type: 'url' | 'text';
+  value: string;
+}
+
+// NEW: Defines an uploaded document
+export interface AgentDocument {
+    id: string;
+    name: string;
+    size: string;
+    type: string; // 'pdf', 'docx', etc.
+    uploadDate: string;
+}
+
+// NEW: Security config for integrations
+export interface ApiSecurityConfig {
+    authHeader?: string; // e.g., 'Authorization' or 'X-API-Key'
+    authValue?: string;  // The actual key (should be encrypted in real DB)
+    method: 'GET' | 'POST';
+}
+
+// UPDATED: WhatsApp Credentials to support Evolution API
+export interface WhatsAppCredentials {
+  provider: 'twilio' | 'evolution' | 'other';
+  // Twilio
+  twilioSid?: string;
+  twilioToken?: string;
+  twilioPhone?: string;
+  // Evolution / Other
+  baseUrl?: string;
+  instanceName?: string;
+  apiKey?: string;
+}
+
+export interface TelegramCredentials {
+    botToken: string;
+    defaultChatId?: string; // Optional default channel/user to notify
+}
+
+// NEW: Slack Credentials
+export interface SlackCredentials {
+    webhookUrl: string; // Incoming Webhook URL
+}
+
+// NEW: ManyChat Credentials
+export interface ManyChatCredentials {
+    isEnabled: boolean;
+}
+
+export interface VideoConferenceCredentials {
+    googleMeet?: { connected: boolean; };
+    zoom?: { connected: boolean; };
+}
+
+export interface BlotatoCredentials {
+    isManaged?: boolean; // If true, the platform manages the account
+    linkedin?: { connected: boolean; };
+    twitter?: { connected: boolean; };
+}
+
+// NEW: Native Integration Credentials for Scalable Backend
+export interface TwilioCredentials {
+    accountSid: string;
+    authToken: string;
+    phoneNumber: string;
+}
+
+export interface SendGridCredentials {
+    apiKey: string;
+    fromEmail: string;
+}
+
+// NEW: Standard Email Credentials (SMTP/IMAP)
+export interface SMTPCredentials {
+    host: string;
+    port: number;
+    user: string;
+    pass: string;
+}
+
+export interface IMAPCredentials {
+    host: string;
+    port: number;
+    user: string;
+    pass: string;
+}
+
+export interface WorkflowStep {
+    id: string;
+    name: MultilingualString;
+    prompt: MultilingualString;
+    tool?: string;
+    assignTo?: string; // User ID
+}
+
+export interface AppConfig {
+  id: string;
+  name: MultilingualString;
+  agentTitle?: MultilingualString;
+  description: MultilingualString;
+  type: 'chat' | 'voice' | 'configurable' | 'tool-user';
+  allowedInteractionModes?: ('chat' | 'voice')[]; // Defines available communication channels
+  telephonyReady?: boolean; // Indicates if the agent is suitable for phone deployment
+  baseInstruction: MultilingualString; // A base instruction for prompt generation
+  agentName?: MultilingualString;
+  avatarImageUrl?: string;
+  avatarType?: 'bot' | 'company_logo';
+  icon?: string; // Key for the icon component in AVAILABLE_ICONS
+  
+  // --- INTEGRATIONS ---
+  webhookUrl?: string; // Outbound: Where the agent sends data (Tools)
+  notificationWebhookUrl?: string; // Specifically for alerts/notifications
+  knowledgeApiEndpoint?: string; // Inbound: Where the agent fetches dynamic data
+  apiSecurity?: ApiSecurityConfig; // Security settings for the endpoints
+  
+  integrations?: {
+    // External/Legacy
+    whatsapp?: WhatsAppCredentials;
+    telegram?: TelegramCredentials;
+    slack?: SlackCredentials; // NEW
+    manychat?: ManyChatCredentials; // NEW
+    videoConference?: VideoConferenceCredentials;
+    blotato?: BlotatoCredentials;
+    
+    // Native Scalable Integrations
+    twilio?: TwilioCredentials;
+    sendgrid?: SendGridCredentials;
+    
+    // Standard Email
+    smtp?: SMTPCredentials;
+    imap?: IMAPCredentials;
+  };
+  integrationMode?: 'hub' | 'external';
+
+  tools?: FunctionDeclaration[]; 
+  customPrompts?: Record<string, { name: MultilingualString; description: MultilingualString; value: MultilingualString }>;
+  activeCustomPrompts?: Record<string, string>; // e.g., { "outreach": "outreach_gdpr" }
+  workflow?: WorkflowStep[];
+  communicationType?: 'Inbound' | 'Outbound' | 'Inbound & Outbound';
+  futureCapabilities?: MultilingualString;
+  outboundScenario?: OutboundScenario;
+  knowledgeBase?: KnowledgeBase;
+  // Information for configurable agents
+  websiteInfo?: WebsiteInfo;
+  // Replaces single websiteUrl with a flexible list of sources
+  knowledgeSources?: KnowledgeSource[];
+  // NEW: List of uploaded documents
+  documents?: AgentDocument[];
+  
+  voiceName?: 'Zephyr' | 'Kore' | 'Puck'; // Example voices
+  modules?: string[]; // IDs of the agents this custom agent was built from
+  availableMarkets?: MarketRegion[];
+  
+  // NEW: Individual theme override for this agent
+  theme?: Theme;
+
+  // Indicates if this agent requires the Platform Hub (CRM, Calendar, etc.)
+  requiresHub?: boolean; 
+
+  // --- NEW: For Consultative Sales Flow ---
+  challenges?: string[]; // e.g., ['losing_leads', 'chaotic_calendar']
+  goals?: string[]; // e.g., ['increase_sales', 'improve_efficiency']
+  salesPitch?: MultilingualString;
+  successStory?: MultilingualString;
+  isGeneralPurpose?: boolean;
+  tier?: 'tier1' | 'tier2' | 'tier3';
+}
+
+// ... rest of types (Appointment, Visit, etc.) remain unchanged
+export interface Appointment {
+  id: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  title: MultilingualString;
+  duration: number; // in minutes
+  type: 'crm' | 'manual';
+  appointmentType?: 'video' | 'phone' | 'visit';
+  meetingProvider?: string; // e.g., 'Google Meet', 'Zoom'
+  meetingUrl?: string;
+  location?: string;
+}
+
+export interface Visit {
+    id: number;
+    lead: MultilingualString;
+    type: MultilingualString;
+    seller: string;
+    date: string; // ISO Date string YYYY-MM-DD
+    time: string;
+    duration: number; // in minutes
+    color: string;
+    address: string;
+}
+
+export interface ServiceOffering {
+  id: string;
+  name: MultilingualString;
+  description: MultilingualString;
+  cta: MultilingualString;
+  link: string;
+  setupFee?: {
+    NA: number;
+    EU: number;
+    LATAM: number;
+  };
+  monthlyFee?: {
+    NA: number;
+    EU: number;
+    LATAM: number;
+  };
+  featured?: boolean;
+  selectableAgentIds?: string[];
+}
+
+export interface Industry {
+  id:string;
+  name: MultilingualString;
+  icon: string; // Key for the icon component in AVAILABLE_ICONS
+  theme: Theme;
+  apps: AppConfig[];
+  services?: ServiceOffering[];
+  companyName?: MultilingualString;
+  companyLogoUrl?: string;
+  appointments?: Appointment[];
+}
+
+export interface ChatMessage {
+  role: 'user' | 'model' | 'system' | 'tool';
+  text: string;
+  toolCallId?: string;
+}
+
+export interface Transcription {
+  speaker: 'user' | 'model' | 'system';
+  text: string;
+  isFinal: boolean;
+}
+
+export interface Label {
+  id: string;
+  name: string;
+  color: string; // e.g., 'bg-blue-500'
+}
+
+export interface Contact {
+  id: number;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  avatarUrl: string;
+  labels?: string[]; // Array of label IDs
+  notes?: string;
+}
+
+export interface ScriptSection {
+  heading: MultilingualString;
+  content: MultilingualString;
+}
+
+export interface Script {
+  id: string;
+  title: MultilingualString;
+  objective: MultilingualString;
+  scriptContent: ScriptSection[];
+}
+
+export interface TicketMessage {
+  id: number;
+  sender: 'customer' | 'agent';
+  text: MultilingualString;
+  timestamp: string;
+}
+
+export interface Ticket {
+  id: string;
+  subject: MultilingualString;
+  customer: {
+    name: string;
+    email: string;
+  };
+  priority: 'low' | 'medium' | 'high';
+  status: 'new' | 'in-progress' | 'resolved';
+  messages: TicketMessage[];
+  createdAt: string; // ISO Date string
+  resolvedAt?: string; // ISO Date string
+}
+
+export interface PipelineStage {
+  id: string;
+  name: string;
+}
+
+export interface Pipeline {
+  id: string;
+  name: MultilingualString;
+  stages: PipelineStage[];
+}
+
+// NEW: Activity Log for CRM 360 View
+export interface ActivityLog {
+    id: string;
+    type: 'call' | 'email' | 'meeting' | 'note' | 'task';
+    title: string;
+    description: string;
+    timestamp: string;
+    user: string; // Who performed the action
+}
+
+// NEW: CRM Document
+export interface LeadDocument {
+    id: string;
+    name: string;
+    type: string; // 'contract', 'proposal', 'invoice'
+    url: string;
+    uploadedAt: string;
+}
+
+export interface Lead {
+  id: string;
+  name: MultilingualString;
+  value: string;
+  contact: string;
+  company: string;
+  email: string;
+  phone: string;
+  notes: MultilingualString;
+  campaign: MultilingualString;
+  status: string; // Changed from union type to string for dynamic pipelines
+  createdAt: string; // ISO Date string
+  closedAt?: string; // ISO Date string
+  activities?: ActivityLog[]; // History
+  documents?: LeadDocument[]; // Files
+}
+
+// NEW: Marketing Campaign
+export interface Campaign {
+    id: string;
+    name: MultilingualString;
+    status: 'draft' | 'active' | 'completed';
+    type: 'email' | 'sms' | 'social';
+    audience: MultilingualString; // e.g. "All Leads", "VIP Customers"
+    stats: {
+        sent: number;
+        opened: number;
+        clicked: number;
+    };
+    lastSent?: string;
+    // New fields for AI generation
+    goal?: string;
+    productName?: string;
+    content?: {
+        subject?: string;
+        body?: string;
+    };
+}
+
+export interface Email {
+  id: string;
+  sender: string;
+  recipient: string;
+  subject: MultilingualString;
+  body: MultilingualString;
+  timestamp: string; // ISO Date string
+  read: boolean;
+  folder: 'inbox' | 'sent' | 'trash';
+}
+
+export interface ServerConfig {
+  host: string;
+  port: number;
+  user: string;
+}
+
+export interface UserConnection {
+  id: string;
+  emailAddress: string;
+  provider: 'google' | 'microsoft';
+  avatarUrl?: string;
+  connected: boolean;
+}
+
+// --- INVENTORY TYPES ---
+export interface Product {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  stock: number;
+  minStock: number;
+  price: number;
+  supplier: string;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  supplier: string;
+  date: string;
+  status: 'pending' | 'received' | 'cancelled';
+  total: number;
+  items: { productId: string; quantity: number }[];
+}

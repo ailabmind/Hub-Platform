@@ -1,0 +1,133 @@
+
+import * as React from 'react';
+import {
+  BuildingOfficeIcon,
+  HeartIcon,
+  SparklesIcon,
+  HomeModernIcon,
+  BuildingStorefrontIcon,
+  AcademicCapIcon,
+  BanknotesIcon,
+  GlobeAltIcon,
+  TruckIcon,
+  MusicalNoteIcon,
+  VideoCameraIcon,
+  PaperAirplaneIcon,
+  Cog6ToothIcon,
+  MicrophoneIcon,
+  ChatBubbleLeftRightIcon,
+  WrenchScrewdriverIcon,
+  BookOpenIcon,
+  UserIcon,
+  ShieldCheckIcon,
+  CakeIcon,
+  CreditCardIcon,
+  LifebuoyIcon,
+  ChartBarIcon,
+  CalendarDaysIcon,
+  ShareIcon,
+  MagnifyingGlassIcon,
+  UserGroupIcon,
+  BoltIcon,
+  MapPinIcon,
+  MapIcon,
+  GlobeAmericasIcon,
+  GlobeEuropeAfricaIcon,
+  GlobeAsiaAustraliaIcon,
+  QrCodeIcon,
+  ScissorsIcon,
+  CpuChipIcon,
+  BriefcaseIcon,
+  LightBulbIcon,
+  LinkIcon,
+  EnvelopeIcon,
+  UserCircleIcon,
+  IdentificationIcon,
+  ChatBubbleLeftEllipsisIcon,
+  ComputerDesktopIcon,
+  StarIcon,
+  ClipboardDocumentCheckIcon,
+  ScaleIcon,
+  PresentationChartLineIcon,
+  DocumentMagnifyingGlassIcon,
+  DocumentTextIcon,
+} from '@heroicons/react/24/outline';
+
+export const PLATFORM_CONFIG = {
+  name: 'AI Lab Mind',
+  // Official assets from ailabmind.com
+  logoUrl: 'https://ailabmind.com/assets/logo-icon-BN2tZodT.png', 
+  irisUrl: 'https://ailabmind.com/assets/iris-C7L-4wkE.png', 
+  mikeUrl: 'https://ailabmind.com/assets/mike-BFDxaN2r.png',
+  defaultTheme: {
+    primary: '#5856EC',
+    gradientTo: '#1B004B',
+    glow: '#8B5CF6',
+  }
+};
+
+// This is the new, robust icon mapping system.
+// It maps string keys to high-quality, non-corrupted icon components from the Heroicons library.
+export const AVAILABLE_ICONS: { [key: string]: React.FC<React.SVGProps<SVGSVGElement>> } = {
+  // Industry Icons
+  'BuildingOffice': BuildingOfficeIcon,
+  'Heart': HeartIcon,
+  'Sparkles': SparklesIcon,
+  'HomeModern': HomeModernIcon,
+  'CreditCard': CreditCardIcon,
+  'BuildingStorefront': BuildingStorefrontIcon,
+  'AcademicCap': AcademicCapIcon,
+  'Banknotes': BanknotesIcon,
+  'GlobeAlt': GlobeAltIcon,
+  'Truck': TruckIcon,
+  'MusicalNote': MusicalNoteIcon,
+  'BookOpen': BookOpenIcon,
+  'User': UserIcon,
+  'ShieldCheck': ShieldCheckIcon,
+  'WrenchScrewdriver': WrenchScrewdriverIcon,
+  'Cake': CakeIcon,
+  'Bolt': BoltIcon,
+  'MapPin': MapPinIcon,
+  'Map': MapIcon,
+  'GlobeAmericas': GlobeAmericasIcon,
+  'GlobeEuropeAfrica': GlobeEuropeAfricaIcon,
+  'GlobeAsiaAustraliaIcon,': GlobeAsiaAustraliaIcon, // Fixed typo in import if needed, but key was correct
+  'QrCode': QrCodeIcon,
+  'Scissors': ScissorsIcon,
+  'CpuChip': CpuChipIcon,
+  'Briefcase': BriefcaseIcon,
+  'LightBulb': LightBulbIcon,
+  'Link': LinkIcon,
+  'Identification': IdentificationIcon,
+  'ComputerDesktop': ComputerDesktopIcon,
+  'Star': StarIcon,
+  'ClipboardDocumentCheck': ClipboardDocumentCheckIcon,
+  'Scale': ScaleIcon,
+  'PresentationChartLine': PresentationChartLineIcon,
+  'DocumentMagnifyingGlass': DocumentMagnifyingGlassIcon,
+  'Gavel': ScaleIcon, // Using Scale as generic justice icon
+  'DocumentText': DocumentTextIcon,
+
+  // Agent Type Icons
+  'VideoCamera': VideoCameraIcon,
+  'PaperAirplane': PaperAirplaneIcon,
+  'Cog6Tooth': Cog6ToothIcon,
+  'Microphone': MicrophoneIcon,
+  'ChatBubbleLeftRight': ChatBubbleLeftRightIcon,
+
+  // Legacy Agent Icons
+  'Headphones': LifebuoyIcon,
+  'ChartBar': ChartBarIcon,
+  'CalendarDays': CalendarDaysIcon,
+  'Share': ShareIcon,
+  'MagnifyingGlass': MagnifyingGlassIcon,
+  'UserGroup': UserGroupIcon,
+  'Whatsapp': PaperAirplaneIcon,
+  'Envelope': EnvelopeIcon,
+  'UserCircle': UserCircleIcon,
+  'GhostWhisper': ChatBubbleLeftEllipsisIcon,
+
+
+  // A generic fallback icon
+  'Bot': ChatBubbleLeftRightIcon, 
+};

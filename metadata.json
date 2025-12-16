@@ -1,0 +1,8 @@
+{
+  "name": "Hub-Platform",
+  "description": "A platform to handle  AI agents and Other modules like CRM. Requires user authentication.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ]
+}
